@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AX | Gestão Financeira</title>
+    <meta name="theme-color" content="#10b981">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AX">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2310b981'/%3E%3Cpath d='M56 128l32-32 24 24 36-44M124 76h24v24' fill='none' stroke='%23ffffff' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2310b981'/%3E%3Cpath d='M56 128l32-32 24 24 36-44M124 76h24v24' fill='none' stroke='%23ffffff' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        .card-shadow { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: rgba(63, 63, 70, 0.65); }
+    </style>
+</head>
+<body class="bg-[#F7F8FA] text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-zinc-800 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                </div>
+                <div class="leading-tight">
+                    <h1 class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">AX</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-zinc-400">Gestão Financeira</p>
+                </div>
+            </div>
+
+            <!-- Navegação Desktop -->
+            <nav class="hidden md:flex items-center p-1 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800" aria-label="Navegação principal">
+                <button data-tab="overview" class="nav-tab-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap">Visão Geral</button>
+                <button data-tab="history" class="nav-tab-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap">Histórico</button>
+                <button data-tab="planned" class="nav-tab-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap flex items-center gap-1.5">
+                    <span>Ciclo Planejado</span>
+                    <span id="planned-badge-desktop" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400">0</span>
+                </button>
+                <button data-tab="future-cycles" class="nav-tab-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap">Ciclos Futuros</button>
+                <button data-tab="daily" class="nav-tab-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap">Diário</button>
+            </nav>
+
+            <!-- Ações -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="relative">
+                    <button id="btn-notifications" title="Notificações" class="relative p-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+                    </button>
+                    <div id="notif-panel" class="hidden fixed inset-x-4 top-[72px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-xl p-4 z-50 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-xs font-semibold text-slate-900 dark:text-white">Alertas e Notificações</h3>
+                            <button id="btn-enable-browser-notif" class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hover:underline whitespace-nowrap">Ativar alertas</button>
+                        </div>
+                        <div id="notif-list" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+                    </div>
+                </div>
+                <button id="btn-theme-toggle" title="Alternar tema" class="p-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition">
+                    <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </button>
+                <button id="btn-open-tx-modal" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold shadow-sm shadow-emerald-600/20 transition whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span>Lançar</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navegação Mobile -->
+        <div class="md:hidden px-4 pb-3 overflow-x-auto">
+            <nav class="inline-flex min-w-full p-1 rounded-full bg-slate-100 dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-800 gap-0.5">
+                <button data-tab="overview" class="nav-tab-btn flex-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-all text-center whitespace-nowrap">Visão</button>
+                <button data-tab="history" class="nav-tab-btn flex-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-all text-center whitespace-nowrap">Histórico</button>
+                <button data-tab="planned" class="nav-tab-btn flex-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-all text-center whitespace-nowrap flex items-center justify-center gap-1">
+                    <span>Ciclo</span>
+                    <span id="planned-badge-mobile" class="hidden px-1 py-0.5 rounded-full text-[9px] font-semibold bg-amber-500/20 text-amber-700 dark:text-amber-400">0</span>
+                </button>
+                <button data-tab="future-cycles" class="nav-tab-btn flex-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-all text-center whitespace-nowrap">Futuros</button>
+                <button data-tab="daily" class="nav-tab-btn flex-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-all text-center whitespace-nowrap">Diário</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- ======================================================= -->
+        <!-- ABA 1: VISÃO GERAL                                      -->
+        <!-- ======================================================= -->
+        <section id="tab-overview" class="space-y-6">
+            <!-- Máquina do Tempo -->
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Máquina do Tempo</h2>
+                    <p class="text-xs text-slate-500 dark:text-zinc-400">Escolha qualquer data para ver como estavam seus saldos naquele dia</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-date-today" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 transition">Hoje</button>
+                    <button id="btn-date-first" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 transition">Dia 1</button>
+                    <button id="btn-date-prev-month" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-700 transition">Mês passado</button>
+                    <input type="date" id="snapshot-date" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                </div>
+            </div>
+
+            <!-- Cards Principais (Em uso / Disponível sem uso / Total) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-6 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Em uso (Livre)</p>
+                            <span id="hero-date-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-500/20">Hoje</span>
+                        </div>
+                        <p id="in-use-balance-display" class="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400">R$ 0,00</p>
+                    </div>
+                    <p id="hero-in-use-count" class="mt-4 text-xs text-slate-500 dark:text-zinc-400">0 espaços em uso</p>
+                </div>
+
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-amber-200/80 dark:border-amber-500/30 p-6 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-medium uppercase tracking-wider text-amber-700 dark:text-amber-400">Disponível (Sem uso)</p>
+                        </div>
+                        <p id="reserved-balance-display" class="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-amber-600 dark:text-amber-400">R$ 0,00</p>
+                    </div>
+                    <p id="hero-reserved-count" class="mt-4 text-xs text-slate-500 dark:text-zinc-400">0 espaços fora do uso diário</p>
+                </div>
+
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-6 card-shadow flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Total Consolidado</p>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300">Geral</span>
+                        </div>
+                        <p id="total-balance-display" class="mt-3 text-3xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-white">R$ 0,00</p>
+                    </div>
+                    <p id="hero-spaces-count" class="mt-4 text-xs text-slate-500 dark:text-zinc-400">Somando 0 espaços ativos</p>
+                </div>
+            </div>
+
+            <!-- Métricas do Mês -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-5 card-shadow flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Entradas do Mês</p>
+                        <p id="month-income-display" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-emerald-600 dark:text-emerald-400">R$ 0,00</p>
+                    </div>
+                    <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+                    </span>
+                </div>
+
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-5 card-shadow flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Saídas do Mês</p>
+                        <p id="month-expense-display" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-rose-600 dark:text-rose-400">R$ 0,00</p>
+                    </div>
+                    <span class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                    </span>
+                </div>
+
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-5 card-shadow flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Resultado do Mês</p>
+                        <p id="month-net-display" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-slate-900 dark:text-zinc-100">R$ 0,00</p>
+                    </div>
+                    <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Espaços Modulares -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-base font-semibold tracking-tight text-slate-900 dark:text-white">Meus Espaços</h2>
+                        <p class="text-xs text-slate-500 dark:text-zinc-400">Clique em um espaço para filtrar o histórico ou no lápis para editar</p>
+                    </div>
+                    <button id="btn-open-space-modal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        Novo Espaço
+                    </button>
+                </div>
+                <div id="spaces-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </div>
+
+            <!-- Gráfico de Evolução -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-6 card-shadow">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 class="text-base font-semibold tracking-tight text-slate-900 dark:text-white">Evolução do Saldo</h2>
+                            <p class="text-xs text-slate-500 dark:text-zinc-400">Últimos 30 dias até a data selecionada</p>
+                        </div>
+                        <select id="chart-scope-filter" class="px-3 py-1.5 rounded-lg text-xs border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"></select>
+                    </div>
+                    <div class="h-64 w-full">
+                        <canvas id="balance-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-6 card-shadow flex flex-col">
+                    <div class="mb-4">
+                        <h2 class="text-base font-semibold tracking-tight text-slate-900 dark:text-white">Saídas por Tag</h2>
+                        <p class="text-xs text-slate-500 dark:text-zinc-400">Distribuição do mês selecionado</p>
+                    </div>
+                    <div class="flex-1 min-h-[200px] relative flex items-center justify-center">
+                        <canvas id="category-chart"></canvas>
+                        <p id="category-chart-empty" class="hidden absolute text-xs text-slate-400 text-center">Sem saídas neste mês</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Previsão pós-ciclo -->
+            <div id="cycle-forecast-banner" class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-900 dark:text-white">Previsão de Fechamento (Em uso)</p>
+                        <p id="cycle-forecast-text" class="text-[11px] text-slate-500 dark:text-zinc-400">Calculando impacto dos gastos planejados pendentes...</p>
+                    </div>
+                </div>
+                <p id="cycle-forecast-value" class="text-base font-semibold tabular-nums text-emerald-600 dark:text-emerald-400 whitespace-nowrap">R$ 0,00</p>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ABA 2: HISTÓRICO / EXTRATO                              -->
+        <!-- ======================================================= -->
+        <section id="tab-history" class="hidden space-y-6">
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 flex-1">
+                    <input id="filter-search" type="text" placeholder="Buscar descrição ou tag..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    <select id="filter-space" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"></select>
+                    <select id="filter-type" class="px-3 py-1.5 rounded-xl text-xs border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                        <option value="all">Todos os tipos</option>
+                        <option value="income">Entradas</option>
+                        <option value="expense">Saídas</option>
+                        <option value="transfer">Transferências</option>
+                    </select>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-export-csv" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 transition whitespace-nowrap">Exportar CSV</button>
+                    <button id="btn-clear-filters" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 transition whitespace-nowrap">Limpar filtros</button>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 card-shadow overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                                <th class="px-5 py-3 whitespace-nowrap">Data</th>
+                                <th class="px-5 py-3 whitespace-nowrap">Descrição</th>
+                                <th class="px-5 py-3 whitespace-nowrap">Espaço</th>
+                                <th class="px-5 py-3 whitespace-nowrap">Tag</th>
+                                <th class="px-5 py-3 text-right whitespace-nowrap">Valor</th>
+                                <th class="px-5 py-3 text-right whitespace-nowrap">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-table-body" class="divide-y divide-slate-100 dark:divide-zinc-800/80"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ABA 3: CICLO PLANEJADO                                  -->
+        <!-- ======================================================= -->
+        <section id="tab-planned" class="hidden space-y-6">
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-5 card-shadow space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold tracking-tight text-slate-900 dark:text-white">Ciclo Planejado</h2>
+                        <p class="text-xs text-slate-500 dark:text-zinc-400">Organize as contas e metas do ciclo atual</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-reset-cycle" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 transition whitespace-nowrap">Iniciar novo ciclo</button>
+                        <button id="btn-open-planned-modal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition whitespace-nowrap">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            Adicionar Item ao Ciclo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div class="space-y-1">
+                        <label for="cycle-name-input" class="font-medium text-slate-500 dark:text-zinc-400">Nome do ciclo</label>
+                        <input id="cycle-name-input" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="cycle-start-input" class="font-medium text-slate-500 dark:text-zinc-400">Início</label>
+                        <input id="cycle-start-input" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="cycle-end-input" class="font-medium text-slate-500 dark:text-zinc-400">Fim</label>
+                        <input id="cycle-end-input" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="cycle-budget-input" class="font-medium text-slate-500 dark:text-zinc-400">Base prevista (R$)</label>
+                        <input id="cycle-budget-input" type="number" step="0.01" min="0" placeholder="0,00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow">
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Total Planejado</p>
+                    <p id="planned-total-display" class="mt-2 text-2xl font-semibold tabular-nums text-slate-900 dark:text-white">R$ 0,00</p>
+                </div>
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow">
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Já Pago</p>
+                    <p id="planned-paid-display" class="mt-2 text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">R$ 0,00</p>
+                </div>
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow">
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Livre da Base</p>
+                    <p id="planned-free-display" class="mt-2 text-2xl font-semibold tabular-nums text-sky-600 dark:text-sky-400">R$ 0,00</p>
+                </div>
+            </div>
+
+            <div id="planned-groups-container" class="space-y-4"></div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ABA 4: CICLOS FUTUROS                                   -->
+        <!-- ======================================================= -->
+        <section id="tab-future-cycles" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-semibold tracking-tight text-slate-900 dark:text-white">Ciclos Futuros</h2>
+                    <p class="text-xs text-slate-500 dark:text-zinc-400">Planeje os próximos ciclos e ative quando chegar a data</p>
+                </div>
+                <button id="btn-open-future-cycle-modal" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition whitespace-nowrap self-start sm:self-auto">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    Novo Ciclo Futuro
+                </button>
+            </div>
+            <div id="future-cycles-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ABA 5: DIÁRIO                                           -->
+        <!-- ======================================================= -->
+        <section id="tab-daily" class="hidden space-y-6">
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <label for="daily-month-filter" class="font-medium text-slate-500 dark:text-zinc-400">Mês:</label>
+                    <input id="daily-month-filter" type="month" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    <label for="daily-space-select" class="font-medium text-slate-500 dark:text-zinc-400 ml-1">Lançar em:</label>
+                    <select id="daily-space-select" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"></select>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-open-col-modal" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 transition whitespace-nowrap">+ Nova Coluna</button>
+                    <button id="btn-add-daily-row" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition whitespace-nowrap">+ Adicionar Dia</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow">
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Total do Mês</p>
+                    <p id="daily-total-display" class="mt-1.5 text-xl font-semibold tabular-nums text-slate-900 dark:text-white">R$ 0,00</p>
+                </div>
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow">
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Média / Dia</p>
+                    <p id="daily-avg-display" class="mt-1.5 text-xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">R$ 0,00</p>
+                </div>
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow">
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Maior Dia</p>
+                    <p id="daily-max-display" class="mt-1.5 text-xl font-semibold tabular-nums text-rose-600 dark:text-rose-400">R$ 0,00</p>
+                </div>
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow">
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-zinc-400">Dias Preenchidos</p>
+                    <p id="daily-days-display" class="mt-1.5 text-xl font-semibold tabular-nums text-sky-600 dark:text-sky-400">0</p>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 card-shadow overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead id="daily-thead"></thead>
+                        <tbody id="daily-tbody" class="divide-y divide-slate-100 dark:divide-zinc-800/80"></tbody>
+                        <tfoot id="daily-tfoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Backup Bar -->
+    <footer class="border-t border-slate-200/80 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500 dark:text-zinc-400">
+            <div class="space-y-0.5">
+                <p>Seus dados ficam salvos localmente no navegador (<code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-900 text-[11px]">localStorage</code>).</p>
+                <p id="last-backup-label" class="text-[11px] text-slate-400 dark:text-zinc-500">Último backup: ainda não realizado</p>
+                <p id="backup-reminder" class="hidden text-[11px] font-medium text-amber-600 dark:text-amber-400"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-copy-data" class="px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-medium transition">Copiar Dados</button>
+                <button id="btn-open-paste-modal" class="px-3 py-1.5 rounded-lg border border-sky-200 dark:border-sky-500/30 bg-sky-50/70 dark:bg-sky-500/10 hover:bg-sky-100 dark:hover:bg-sky-500/20 text-sky-700 dark:text-sky-400 font-medium transition">Colar Dados</button>
+                <button id="btn-export-json" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-medium transition">Exportar JSON</button>
+                <label class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 font-medium cursor-pointer transition">
+                    Importar JSON
+                    <input type="file" id="input-import-json" accept="application/json" class="hidden">
+                </label>
+                <button id="btn-reset-demo" class="px-3 py-1.5 rounded-lg border border-amber-200 dark:border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-500/10 font-medium transition">Restaurar Exemplos</button>
+                <button id="btn-clear-all" class="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 font-medium transition">Zerar tudo</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ======================================================= -->
+    <!-- Modal: Colar Dados (Sincronização rápida entre aparelhos) -->
+    <div id="modal-paste-data" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-semibold text-slate-900 dark:text-white">Colar Dados</h3>
+                <button onclick="closeModal('modal-paste-data')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+            </div>
+            <form id="form-paste-data" class="space-y-3.5 text-xs">
+                <p class="text-slate-500 dark:text-zinc-400">Cole abaixo o texto copiado do botão <strong>Copiar Dados</strong> no outro aparelho:</p>
+                <textarea id="paste-data-input" rows="5" required placeholder='{"spaces": [...], "transactions": [...]}' class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-sky-500/40"></textarea>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-paste-data')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 font-medium">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold">Aplicar Dados</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Novo / Editar Lançamento -->
+    <div id="modal-tx" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-tx-title" class="text-base font-semibold text-slate-900 dark:text-white">Novo Lançamento</h3>
+                <button type="button" onclick="closeModal('modal-tx')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+            </div>
+            <form id="form-tx" class="space-y-3.5 text-xs">
+                <input type="hidden" id="tx-edit-id" value="">
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-tx-type="expense" class="tx-type-btn py-2 rounded-xl border font-semibold transition">Saída</button>
+                    <button type="button" data-tx-type="income" class="tx-type-btn py-2 rounded-xl border font-semibold transition">Entrada</button>
+                    <button type="button" data-tx-type="transfer" class="tx-type-btn py-2 rounded-xl border font-semibold transition">Transf.</button>
+                </div>
+                <input type="hidden" id="tx-type" value="expense">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label for="tx-amount" class="font-medium text-slate-600 dark:text-zinc-300">Valor (R$)</label>
+                        <input id="tx-amount" type="number" step="0.01" min="0.01" required placeholder="0,00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="tx-date" class="font-medium text-slate-600 dark:text-zinc-300">Data</label>
+                        <input id="tx-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label for="tx-desc" class="font-medium text-slate-600 dark:text-zinc-300">Descrição</label>
+                    <input id="tx-desc" type="text" required placeholder="Ex: Mercado, Salário..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label for="tx-space" class="font-medium text-slate-600 dark:text-zinc-300">Espaço</label>
+                        <select id="tx-space" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"></select>
+                    </div>
+                    <div class="space-y-1" id="tx-tag-wrapper">
+                        <label for="tx-tag" class="font-medium text-slate-600 dark:text-zinc-300">Tag (opcional)</label>
+                        <input id="tx-tag" type="text" placeholder="Ex: Fixo, Lazer" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    </div>
+                    <div class="space-y-1 hidden" id="tx-to-space-wrapper">
+                        <label for="tx-to-space" class="font-medium text-slate-600 dark:text-zinc-300">Para (Destino)</label>
+                        <select id="tx-to-space" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"></select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-tx')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 font-medium">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Salvar Lançamento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Novo Espaço -->
+    <div id="modal-space" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-space-title" class="text-base font-semibold text-slate-900 dark:text-white">Novo Espaço</h3>
+                <button type="button" onclick="closeModal('modal-space')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+            </div>
+            <form id="form-space" class="space-y-3.5 text-xs">
+                <input type="hidden" id="space-edit-id" value="">
+                <div class="space-y-1">
+                    <label for="space-name" class="font-medium text-slate-600 dark:text-zinc-300">Nome do espaço</label>
+                    <input id="space-name" type="text" required placeholder="Ex: Pessoal, Trabalho, Viagem..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label for="space-icon" class="font-medium text-slate-600 dark:text-zinc-300">Ícone (emoji)</label>
+                        <input id="space-icon" type="text" value="💰" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="space-color" class="font-medium text-slate-600 dark:text-zinc-300">Cor</label>
+                        <input id="space-color" type="color" value="#10b981" class="w-full h-9 px-1 py-1 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 cursor-pointer">
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                    <input id="planned-recurring" type="checkbox" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                    <span class="text-slate-600 dark:text-zinc-300">Despesa recorrente (repetir no próximo ciclo)</span>
+                </label>
+                <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                    <input id="planned-paid" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                    <span class="text-slate-600 dark:text-zinc-300">Já está pago (lança automaticamente no Histórico)</span>
+                </label>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-planned')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 font-medium">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Salvar Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Novo Ciclo Futuro -->
+    <div id="modal-future-cycle" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-semibold text-slate-900 dark:text-white">Novo Ciclo Futuro</h3>
+                <button type="button" onclick="closeModal('modal-future-cycle')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+            </div>
+            <form id="form-future-cycle" class="space-y-3.5 text-xs">
+                <div class="space-y-1">
+                    <label for="fc-name" class="font-medium text-slate-600 dark:text-zinc-300">Nome do ciclo</label>
+                    <input id="fc-name" type="text" required placeholder="Ex: Ciclo Fevereiro" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label for="fc-start" class="font-medium text-slate-600 dark:text-zinc-300">Início</label>
+                        <input id="fc-start" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="fc-end" class="font-medium text-slate-600 dark:text-zinc-300">Fim</label>
+                        <input id="fc-end" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label for="fc-budget" class="font-medium text-slate-600 dark:text-zinc-300">Base prevista (R$)</label>
+                    <input id="fc-budget" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-future-cycle')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 font-medium">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Salvar Ciclo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Nova Coluna do Diário -->
+    <div id="modal-col" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-semibold text-slate-900 dark:text-white">Nova Coluna</h3>
+                <button type="button" onclick="closeModal('modal-col')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800">✕</button>
+            </div>
+            <form id="form-col" class="space-y-3.5 text-xs">
+                <div class="space-y-1">
+                    <label for="col-label" class="font-medium text-slate-600 dark:text-zinc-300">Nome da coluna</label>
+                    <input id="col-label" type="text" required placeholder="Ex: Mercado, Combustível..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                </div>
+                <div class="space-y-1">
+                    <label for="col-type" class="font-medium text-slate-600 dark:text-zinc-300">Tipo</label>
+                    <select id="col-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                        <option value="number">Valor (R$)</option>
+                        <option value="text">Texto / Notas</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-col')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 font-medium">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Adicionar Coluna</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Confirmação -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-6 shadow-xl space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <div class="space-y-1">
+                    <h3 id="confirm-title" class="text-base font-semibold text-slate-900 dark:text-white">Confirmar ação</h3>
+                    <p id="confirm-message" class="text-xs text-slate-500 dark:text-zinc-400">Tem certeza que deseja continuar?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 text-xs">
+                <button type="button" onclick="closeModal('modal-confirm')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 font-medium">Cancelar</button>
+                <button type="button" id="btn-confirm-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg transition-all"></div>
+
+    <script>
+        const STORAGE_KEY = 'fluxo_finance_state_v1';
+        const BACKUP_KEY = STORAGE_KEY + '_backup';
+
+        // Helper de segurança para evitar injeção de HTML (XSS)
+        function esc(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function todayISO() {
+            const d = new Date();
+            const offset = d.getTimezoneOffset();
+            return new Date(d.getTime() - offset * 60000).toISOString().slice(0, 10);
+        }
+        function firstOfMonthISO(dateStr) {
+            return (dateStr || todayISO()).slice(0, 8) + '01';
+        }
+        function addDaysISO(dateStr, days) {
+            const d = new Date((dateStr || todayISO()) + 'T12:00:00');
+            d.setDate(d.getDate() + days);
+            return d.toISOString().slice(0, 10);
+        }
+        function fmtBRL(val) {
+            return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+        function fmtDateBR(iso) {
+            if (!iso) return '-';
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function getDefaultState() {
+            const today = todayISO();
+            const start = firstOfMonthISO(today);
+            return {
+                theme: 'light',
+                snapshotDate: today,
+                lastBackupAt: null,
+                chartScope: 'total',
+                dailySpaceId: 'sp-pessoal',
+                cycle: { name: 'Ciclo Atual', startDate: start, endDate: addDaysISO(start, 29), budget: 0 },
+                futureCycles: [],
+                scenarios: [
+                    { id: 'sc1', label: 'Cenário Pessimista', value: 0, tone: 'rose' },
+                    { id: 'sc2', label: 'Meta Base', value: 0, tone: 'emerald' },
+                    { id: 'sc3', label: 'Cenário Alto', value: 0, tone: 'sky' },
+                    { id: 'sc4', label: 'Saldo Atual', value: 0, tone: 'slate' }
+                ],
+                spaces: [
+                    { id: 'sp-pessoal', name: 'Pessoal', icon: '🏠', color: '#10b981', includeInTotal: true, notForUse: false },
+                    { id: 'sp-reserva', name: 'Reserva', icon: '🔒', color: '#f59e0b', includeInTotal: true, notForUse: true }
+                ],
+                transactions: [],
+                planned: [],
+                dailyColumns: [
+                    { id: 'c_transp', label: 'Transporte', type: 'number' },
+                    { id: 'c_alim', label: 'Alimentação', type: 'number' },
+                    { id: 'c_outros', label: 'Outros', type: 'number' },
+                    { id: 'c_notas', label: 'Notas', type: 'text' }
+                ],
+                dailyRows: []
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return getDefaultState();
+                return Object.assign(getDefaultState(), JSON.parse(raw));
+            } catch {
+                return getDefaultState();
+            }
+        }
+
+        let state = loadState();
+        let activeTab = 'overview';
+
+        function saveState() {
+            try {
+                const payload = JSON.stringify(state);
+                localStorage.setItem(STORAGE_KEY, payload);
+                return true;
+            } catch (error) {
+                console.error('Erro ao salvar no localStorage:', error);
+                showToast('Erro ao salvar os dados localmente (armazenamento cheio ou bloqueado).');
+                return false;
+            }
+        }
+
+        function createSafetyBackup() {
+            try {
+                const current = localStorage.getItem(STORAGE_KEY);
+                if (current) localStorage.setItem(BACKUP_KEY, current);
+            } catch (error) {
+                console.warn('Não foi possível criar backup de segurança:', error);
+            }
+        }
+
+        function isValidImportedState(data) {
+            if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+            if (!Array.isArray(data.spaces) || data.spaces.length === 0) return false;
+            if (data.spaces.some(s => !s || typeof s.id !== 'string' || typeof s.name !== 'string')) return false;
+            if (data.transactions && !Array.isArray(data.transactions)) return false;
+            if (data.planned && !Array.isArray(data.planned)) return false;
+            if (data.futureCycles && !Array.isArray(data.futureCycles)) return false;
+            return true;
+        }
+
+        function validarLancamento(data) {
+            if (!Number.isFinite(data.amount) || data.amount <= 0) {
+                throw new Error('Informe um valor válido maior que zero.');
+            }
+            if (!data.date || isNaN(Date.parse(data.date))) {
+                throw new Error('Informe uma data válida.');
+            }
+            if (!state.spaces.some(s => s.id === data.spaceId)) {
+                throw new Error('O espaço selecionado não existe.');
+            }
+            if (data.type === 'transfer') {
+                if (!data.toSpaceId || !state.spaces.some(s => s.id === data.toSpaceId)) {
+                    throw new Error('Espaço de destino inválido.');
+                }
+                if (data.spaceId === data.toSpaceId) {
+                    throw new Error('Escolha um espaço de destino diferente.');
+                }
+            }
+            return true;
+        }
+
+        function applyTheme() {
+            document.documentElement.classList.toggle('dark', state.theme === 'dark');
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        let pendingConfirmAction = null;
+        function askConfirm(title, message, onConfirm, okLabel = 'Confirmar') {
+            const titleEl = document.getElementById('confirm-title');
+            const msgEl = document.getElementById('confirm-message');
+            const okBtn = document.getElementById('btn-confirm-ok');
+            if (titleEl) titleEl.textContent = title;
+            if (msgEl) msgEl.textContent = message;
+            if (okBtn) okBtn.textContent = okLabel;
+            pendingConfirmAction = onConfirm;
+            document.getElementById('modal-confirm')?.classList.remove('hidden');
+        }
+        document.getElementById('btn-confirm-ok')?.addEventListener('click', () => {
+            const fn = pendingConfirmAction;
+            pendingConfirmAction = null;
+            closeModal('modal-confirm');
+            if (typeof fn === 'function') fn();
+        });
+
+        function setTab(tab) {
+            activeTab = tab;
+            ['overview', 'history', 'planned', 'future-cycles', 'daily'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tab);
+            });
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tab;
+                btn.classList.toggle('bg-white', isActive);
+                btn.classList.toggle('dark:bg-zinc-800', isActive);
+                btn.classList.toggle('text-slate-900', isActive);
+                btn.classList.toggle('dark:text-white', isActive);
+                btn.classList.toggle('shadow-sm', isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+                btn.classList.toggle('dark:text-zinc-400', !isActive);
+            });
+            renderAll();
+        }
+
+        function renderAll() {
+            const snap = state.snapshotDate || todayISO();
+            const snapInput = document.getElementById('snapshot-date');
+            if (snapInput) snapInput.value = snap;
+
+            const backupLabel = document.getElementById('last-backup-label');
+            if (backupLabel) {
+                backupLabel.textContent = state.lastBackupAt
+                    ? `Último backup: ${fmtDateBR(state.lastBackupAt)}`
+                    : 'Último backup: ainda não realizado';
+            }
+
+            const backupReminder = document.getElementById('backup-reminder');
+            if (backupReminder) {
+                if (!state.lastBackupAt) {
+                    backupReminder.textContent = 'Lembrete: faça um backup dos seus dados usando "Copiar Dados" ou "Exportar JSON".';
+                    backupReminder.classList.remove('hidden');
+                } else {
+                    const diffDays = Math.floor((new Date(todayISO() + 'T12:00:00') - new Date(state.lastBackupAt + 'T12:00:00')) / 86400000);
+                    if (diffDays > 7) {
+                        backupReminder.textContent = `Lembrete: seu último backup foi há ${diffDays} dias. Vale salvar uma cópia atualizada!`;
+                        backupReminder.classList.remove('hidden');
+                    } else {
+                        backupReminder.classList.add('hidden');
+                    }
+                }
+            }
+
+            let inUse = 0, reserved = 0, inUseCount = 0, reservedCount = 0;
+            const grid = document.getElementById('spaces-grid');
+            if (grid) grid.innerHTML = '';
+
+            state.spaces.forEach(sp => {
+                const bal = (state.transactions || []).reduce((acc, tx) => {
+                    if (tx.date > snap) return acc;
+                    if (tx.type === 'income' && tx.spaceId === sp.id) return acc + Number(tx.amount || 0);
+                    if (tx.type === 'expense' && tx.spaceId === sp.id) return acc - Number(tx.amount || 0);
+                    if (tx.type === 'transfer') {
+                        if (tx.spaceId === sp.id) return acc - Number(tx.amount || 0);
+                        if (tx.toSpaceId === sp.id) return acc + Number(tx.amount || 0);
+                    }
+                    return acc;
+                }, 0);
+
+                if (sp.includeInTotal !== false) {
+                    if (sp.notForUse) { reserved += bal; reservedCount++; }
+                    else { inUse += bal; inUseCount++; }
+                }
+
+                if (grid) {
+                    const card = document.createElement('div');
+                    card.className = 'rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 card-shadow flex flex-col justify-between gap-3 cursor-pointer hover:border-emerald-300 dark:hover:border-emerald-500/40 transition';
+                    card.title = 'Clique para ver o histórico deste espaço';
+                    card.addEventListener('click', (e) => {
+                        if (e.target.closest('button')) return;
+                        filterHistoryBySpace(sp.id);
+                    });
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm" style="background:${esc(sp.color)}22">${esc(sp.icon || '💰')}</span>
+                                <span class="text-sm font-semibold truncate text-slate-900 dark:text-white">${esc(sp.name)}</span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${sp.notForUse ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400">Disponível</span>' : ''}
+                                <button onclick="editSpace('${esc(sp.id)}')" title="Editar espaço" class="p-1 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                </button>
+                                <button onclick="deleteSpace('${esc(sp.id)}')" title="Excluir espaço" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-lg font-semibold tabular-nums text-slate-900 dark:text-white">${fmtBRL(bal)}</p>
+                    `;
+                    grid.appendChild(card);
+                }
+            });
+
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setText('in-use-balance-display', fmtBRL(inUse));
+            setText('reserved-balance-display', fmtBRL(reserved));
+            setText('total-balance-display', fmtBRL(inUse + reserved));
+            setText('hero-in-use-count', `${inUseCount} espaço(s) em uso`);
+            setText('hero-reserved-count', `${reservedCount} espaço(s) fora do uso diário`);
+            setText('hero-spaces-count', `Somando ${inUseCount + reservedCount} espaços ativos`);
+            setText('hero-date-pill', snap === todayISO() ? 'Hoje' : fmtDateBR(snap));
+
+            // Métricas do Mês (baseado na data da Máquina do Tempo)
+            const snapMonth = snap.slice(0, 7);
+            let monthIncome = 0, monthExpense = 0;
+            (state.transactions || []).forEach(tx => {
+                if ((tx.date || '').startsWith(snapMonth)) {
+                    if (tx.type === 'income') monthIncome += Number(tx.amount || 0);
+                    else if (tx.type === 'expense') monthExpense += Number(tx.amount || 0);
+                }
+            });
+            setText('month-income-display', fmtBRL(monthIncome));
+            setText('month-expense-display', fmtBRL(monthExpense));
+            setText('month-net-display', fmtBRL(monthIncome - monthExpense));
+
+            const cyclePlanned = (state.planned || []).reduce((s, p) => s + Number(p.amount || 0), 0);
+            const cyclePaid = (state.planned || []).filter(p => p.paid).reduce((s, p) => s + Number(p.amount || 0), 0);
+            const budget = Number(state.cycle?.budget || 0);
+            setText('planned-total-display', fmtBRL(cyclePlanned));
+            setText('planned-paid-display', fmtBRL(cyclePaid));
+            setText('planned-free-display', fmtBRL(budget - cyclePlanned));
+
+            // Previsão pós-ciclo na Visão Geral
+            const pendingPlanned = Math.max(0, cyclePlanned - cyclePaid);
+            const forecastVal = inUse - pendingPlanned;
+            setText('cycle-forecast-text', pendingPlanned > 0
+                ? `Saldo em uso (${fmtBRL(inUse)}) menos ${fmtBRL(pendingPlanned)} pendentes no ciclo atual`
+                : 'Todos os itens planejados do ciclo atual já estão pagos!');
+            setText('cycle-forecast-value', fmtBRL(forecastVal));
+
+            const cName = document.getElementById('cycle-name-input');
+            const cStart = document.getElementById('cycle-start-input');
+            const cEnd = document.getElementById('cycle-end-input');
+            const cBudget = document.getElementById('cycle-budget-input');
+            if (cName && document.activeElement !== cName) cName.value = state.cycle?.name || 'Ciclo Atual';
+            if (cStart && document.activeElement !== cStart) cStart.value = state.cycle?.startDate || todayISO();
+            if (cEnd && document.activeElement !== cEnd) cEnd.value = state.cycle?.endDate || addDaysISO(todayISO(), 29);
+            if (cBudget && document.activeElement !== cBudget) cBudget.value = budget || '';
+
+            const unpaidCount = (state.planned || []).filter(p => !p.paid).length;
+            ['planned-badge-desktop', 'planned-badge-mobile'].forEach(id => {
+                const b = document.getElementById(id);
+                if (!b) return;
+                b.textContent = unpaidCount;
+                b.classList.toggle('hidden', unpaidCount === 0);
+            });
+
+            renderSpaceSelects();
+            renderNotifications();
+            // Renderização otimizada: atualiza somente a aba visível
+            if (activeTab === 'overview') renderCharts();
+            else if (activeTab === 'history') renderHistory();
+            else if (activeTab === 'planned') renderPlanned();
+            else if (activeTab === 'future-cycles') renderFutureCycles();
+            else if (activeTab === 'daily') renderDaily();
+        }
+
+        let balanceChartInstance = null;
+        let categoryChartInstance = null;
+
+        function renderCharts() {
+            const snap = state.snapshotDate || todayISO();
+            const isDark = state.theme === 'dark';
+            const textColor = isDark ? '#a1a1aa' : '#64748b';
+            const gridColor = isDark ? 'rgba(63, 63, 70, 0.35)' : 'rgba(226, 232, 240, 0.8)';
+
+            const balCanvas = document.getElementById('balance-chart');
+            if (balCanvas && typeof Chart !== 'undefined') {
+                const labels = [];
+                const data = [];
+                const scope = state.chartScope || 'total';
+                const spaceMap = Object.fromEntries((state.spaces || []).map(s => [s.id, s]));
+
+                for (let i = 29; i >= 0; i--) {
+                    const d = addDaysISO(snap, -i);
+                    labels.push(d.slice(8, 10) + '/' + d.slice(5, 7));
+                    let sum = 0;
+                    (state.transactions || []).forEach(tx => {
+                        if (tx.date > d) return;
+                        const amt = Number(tx.amount || 0);
+                        if (scope === 'total') {
+                            if (tx.type === 'income') sum += amt;
+                            else if (tx.type === 'expense') sum -= amt;
+                        } else if (scope === 'inUse') {
+                            const sp = spaceMap[tx.spaceId];
+                            const toSp = spaceMap[tx.toSpaceId];
+                            if (tx.type === 'income' && sp && !sp.notForUse) sum += amt;
+                            else if (tx.type === 'expense' && sp && !sp.notForUse) sum -= amt;
+                            else if (tx.type === 'transfer') {
+                                if (sp && !sp.notForUse) sum -= amt;
+                                if (toSp && !toSp.notForUse) sum += amt;
+                            }
+                        } else {
+                            if (tx.type === 'income' && tx.spaceId === scope) sum += amt;
+                            else if (tx.type === 'expense' && tx.spaceId === scope) sum -= amt;
+                            else if (tx.type === 'transfer') {
+                                if (tx.spaceId === scope) sum -= amt;
+                                if (tx.toSpaceId === scope) sum += amt;
+                            }
+                        }
+                    });
+                    data.push(sum);
+                }
+
+                if (balanceChartInstance) balanceChartInstance.destroy();
+                balanceChartInstance = new Chart(balCanvas, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Saldo',
+                            data,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 2,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: (ctx) => fmtBRL(ctx.parsed.y) } }
+                        },
+                        scales: {
+                            x: { ticks: { color: textColor, maxTicksLimit: 8 }, grid: { display: false } },
+                            y: { ticks: { color: textColor, callback: (v) => fmtBRL(v) }, grid: { color: gridColor } }
+                        }
+                    }
+                });
+            }
+
+            const catCanvas = document.getElementById('category-chart');
+            const emptyMsg = document.getElementById('category-chart-empty');
+            if (catCanvas && typeof Chart !== 'undefined') {
+                const snapMonth = snap.slice(0, 7);
+                const totals = {};
+                (state.transactions || []).forEach(tx => {
+                    if (tx.type === 'expense' && (tx.date || '').startsWith(snapMonth)) {
+                        const tag = (tx.tag || 'Sem tag').trim() || 'Sem tag';
+                        totals[tag] = (totals[tag] || 0) + Number(tx.amount || 0);
+                    }
+                });
+                const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+                if (categoryChartInstance) categoryChartInstance.destroy();
+                if (!entries.length) {
+                    catCanvas.classList.add('hidden');
+                    emptyMsg?.classList.remove('hidden');
+                } else {
+                    catCanvas.classList.remove('hidden');
+                    emptyMsg?.classList.add('hidden');
+                    const palette = ['#10b981', '#0ea5e9', '#f59e0b', '#f43f5e', '#8b5cf6', '#14b8a6', '#64748b'];
+                    categoryChartInstance = new Chart(catCanvas, {
+                        type: 'doughnut',
+                        data: {
+                            labels: entries.map(e => e[0]),
+                            datasets: [{ data: entries.map(e => e[1]), backgroundColor: entries.map((_, i) => palette[i % palette.length]), borderWidth: 0 }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '62%',
+                            plugins: {
+                                legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } },
+                                tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${fmtBRL(ctx.parsed)}` } }
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        function renderFutureCycles() {
+            const listEl = document.getElementById('future-cycles-list');
+            if (!listEl) return;
+            const list = state.futureCycles || [];
+            if (!list.length) {
+                listEl.innerHTML = `<div class="md:col-span-2 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-8 text-center text-xs text-slate-400 dark:text-zinc-500">Nenhum ciclo futuro planejado ainda. Clique em <strong>Novo Ciclo Futuro</strong>.</div>`;
+                return;
+            }
+            listEl.innerHTML = list.map(fc => `
+                <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-5 card-shadow flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">${esc(fc.name)}</h3>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400">Planejado</span>
+                        </div>
+                        <p class="mt-1 text-xs text-slate-500 dark:text-zinc-400">${fmtDateBR(fc.startDate)} até ${fmtDateBR(fc.endDate)}</p>
+                        <p class="mt-3 text-lg font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">${fmtBRL(fc.budget)}</p>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 text-xs">
+                        <button onclick="deleteFutureCycle('${esc(fc.id)}')" class="px-3 py-1.5 rounded-xl border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition">Excluir</button>
+                        <button onclick="activateFutureCycle('${esc(fc.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">Ativar Ciclo</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function activateFutureCycle(id) {
+            const fc = (state.futureCycles || []).find(c => c.id === id);
+            if (!fc) return;
+            askConfirm(
+                'Ativar ciclo futuro?',
+                `O ciclo "${fc.name}" passará a ser o ciclo atual e somente os itens recorrentes serão clonados.`,
+                () => {
+                    state.cycle = { name: fc.name, startDate: fc.startDate, endDate: fc.endDate, budget: Number(fc.budget || 0) };
+                    state.futureCycles = (state.futureCycles || []).filter(c => c.id !== id);
+                    clonePlannedForNewCycle();
+                    if (saveState()) {
+                        setTab('planned');
+                        showToast('Ciclo ativado com sucesso!');
+                    }
+                },
+                'Ativar'
+            );
+        }
+
+        function deleteFutureCycle(id) {
+            const fc = (state.futureCycles || []).find(c => c.id === id);
+            if (!fc) return;
+            askConfirm(
+                'Excluir ciclo futuro?',
+                `Deseja remover "${fc.name}"?`,
+                () => {
+                    state.futureCycles = (state.futureCycles || []).filter(c => c.id !== id);
+                    if (saveState()) { renderFutureCycles(); showToast('Ciclo futuro excluído.'); }
+                },
+                'Excluir'
+            );
+        }
+
+        function renderDaily() {
+            const thead = document.getElementById('daily-thead');
+            const tbody = document.getElementById('daily-tbody');
+            const tfoot = document.getElementById('daily-tfoot');
+            if (!thead || !tbody || !tfoot) return;
+
+            const monthInput = document.getElementById('daily-month-filter');
+            if (monthInput && !monthInput.value) monthInput.value = todayISO().slice(0, 7);
+            const activeMonth = monthInput?.value || todayISO().slice(0, 7);
+
+            const cols = state.dailyColumns || [];
+            const numCols = cols.filter(c => c.type === 'number');
+            const rows = (state.dailyRows || []).filter(r => (r.date || '').startsWith(activeMonth)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+            thead.innerHTML = `<tr class="border-b border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-950/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                <th class="px-4 py-3 whitespace-nowrap">Data</th>
+                ${cols.map(c => `<th class="px-4 py-3 whitespace-nowrap">${esc(c.label)}</th>`).join('')}
+                <th class="px-4 py-3 text-right whitespace-nowrap">Total</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap">Ações</th>
+            </tr>`;
+
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="${cols.length + 3}" class="px-4 py-8 text-center text-slate-400 dark:text-zinc-500">Nenhum dia adicionado neste mês. Clique em <strong>+ Adicionar Dia</strong>.</td></tr>`;
+                tfoot.innerHTML = '';
+                document.getElementById('daily-total-display').textContent = fmtBRL(0);
+                document.getElementById('daily-avg-display').textContent = fmtBRL(0);
+                document.getElementById('daily-max-display').textContent = fmtBRL(0);
+                document.getElementById('daily-days-display').textContent = '0';
+                return;
+            }
+
+            let grandTotal = 0;
+            let maxDay = 0;
+            const colTotals = Object.fromEntries(numCols.map(c => [c.id, 0]));
+
+            tbody.innerHTML = rows.map(r => {
+                const rowSum = numCols.reduce((s, c) => {
+                    const v = Number(r.values?.[c.id] || 0);
+                    colTotals[c.id] += v;
+                    return s + v;
+                }, 0);
+                grandTotal += rowSum;
+                if (rowSum > maxDay) maxDay = rowSum;
+
+                return `<tr class="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40 transition">
+                    <td class="px-4 py-2 whitespace-nowrap"><input type="date" value="${esc(r.date)}" onchange="updateDailyDate('${esc(r.id)}', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent text-xs"></td>
+                    ${cols.map(c => c.type === 'number'
+                        ? `<td class="px-4 py-2 whitespace-nowrap"><input type="number" step="0.01" min="0" value="${esc(r.values?.[c.id] ?? '')}" onchange="updateDailyCell('${esc(r.id)}', '${esc(c.id)}', this.value)" placeholder="0,00" class="w-24 px-2 py-1 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent text-xs tabular-nums"></td>`
+                        : `<td class="px-4 py-2 whitespace-nowrap"><input type="text" value="${esc(r.values?.[c.id] ?? '')}" onchange="updateDailyCell('${esc(r.id)}', '${esc(c.id)}', this.value)" placeholder="..." class="w-36 px-2 py-1 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent text-xs"></td>`
+                    ).join('')}
+                    <td class="px-4 py-2 text-right font-semibold tabular-nums whitespace-nowrap">${fmtBRL(rowSum)}</td>
+                    <td class="px-4 py-2 text-right whitespace-nowrap space-x-1">
+                        <button onclick="launchDailyRow('${esc(r.id)}')" class="px-2 py-1 rounded-lg text-[11px] font-medium text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition">${r.txId ? 'Atualizar' : 'Lançar'}</button>
+                        <button onclick="deleteDailyRow('${esc(r.id)}')" class="px-2 py-1 rounded-lg text-[11px] text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition">Excluir</button>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            tfoot.innerHTML = `<tr class="border-t border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-950/60 font-semibold">
+                <td class="px-4 py-3">Total</td>
+                ${cols.map(c => `<td class="px-4 py-3 tabular-nums">${c.type === 'number' ? fmtBRL(colTotals[c.id]) : ''}</td>`).join('')}
+                <td class="px-4 py-3 text-right tabular-nums text-emerald-600 dark:text-emerald-400">${fmtBRL(grandTotal)}</td>
+                <td></td>
+            </tr>`;
+
+            document.getElementById('daily-total-display').textContent = fmtBRL(grandTotal);
+            document.getElementById('daily-avg-display').textContent = fmtBRL(grandTotal / rows.length);
+            document.getElementById('daily-max-display').textContent = fmtBRL(maxDay);
+            document.getElementById('daily-days-display').textContent = String(rows.length);
+        }
+
+        function updateDailyCell(rowId, colId, value) {
+            const row = (state.dailyRows || []).find(r => r.id === rowId);
+            if (!row) return;
+            row.values = row.values || {};
+            row.values[colId] = value;
+            saveState();
+            renderDaily();
+        }
+
+        function updateDailyDate(rowId, date) {
+            const row = (state.dailyRows || []).find(r => r.id === rowId);
+            if (!row) return;
+            row.date = date;
+            saveState();
+            renderDaily();
+        }
+
+        function deleteDailyRow(rowId) {
+            askConfirm('Excluir dia?', 'Deseja remover este registro do Diário?', () => {
+                state.dailyRows = (state.dailyRows || []).filter(r => r.id !== rowId);
+                if (saveState()) { renderDaily(); showToast('Dia removido.'); }
+            }, 'Excluir');
+        }
+
+        function launchDailyRow(rowId) {
+            const row = (state.dailyRows || []).find(r => r.id === rowId);
+            if (!row) return;
+            const numCols = (state.dailyColumns || []).filter(c => c.type === 'number');
+            const total = numCols.reduce((s, c) => s + Number(row.values?.[c.id] || 0), 0);
+            if (total <= 0) { showToast('Informe pelo menos um valor maior que zero.'); return; }
+            const spaceId = state.dailySpaceId || state.spaces[0]?.id;
+            state.transactions = state.transactions || [];
+            if (row.txId) {
+                const existing = state.transactions.find(t => t.id === row.txId);
+                if (existing) { existing.amount = total; existing.date = row.date; existing.spaceId = spaceId; }
+            } else {
+                const txId = 'tx_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+                row.txId = txId;
+                state.transactions.push({ id: txId, type: 'expense', amount: total, date: row.date, desc: `Gastos Diários (${fmtDateBR(row.date)})`, spaceId, toSpaceId: null, tag: 'Diário', createdAt: Date.now() });
+            }
+            if (saveState()) { renderAll(); showToast('Total do dia lançado no Histórico!'); }
+        }
+
+        function renderSpaceSelects() {
+            const txSpace = document.getElementById('tx-space');
+            const txToSpace = document.getElementById('tx-to-space');
+            const filterSpace = document.getElementById('filter-space');
+            const plannedSpace = document.getElementById('planned-space');
+            const dailySpace = document.getElementById('daily-space-select');
+            const chartScope = document.getElementById('chart-scope-filter');
+            const optionsHtml = (state.spaces || []).map(sp => `<option value="${esc(sp.id)}">${esc(sp.icon || '💰')} ${esc(sp.name)}</option>`).join('');
+            if (chartScope) {
+                const prev = state.chartScope || 'total';
+                chartScope.innerHTML = `<option value="total">Total Consolidado</option><option value="inUse">Em uso (Livre)</option>` + optionsHtml;
+                chartScope.value = (prev === 'total' || prev === 'inUse' || state.spaces.some(s => s.id === prev)) ? prev : 'total';
+                state.chartScope = chartScope.value;
+            }
+            if (txSpace) {
+                const prev = txSpace.value;
+                txSpace.innerHTML = optionsHtml;
+                if (prev && state.spaces.some(s => s.id === prev)) txSpace.value = prev;
+            }
+            if (txToSpace) {
+                const prev = txToSpace.value;
+                txToSpace.innerHTML = optionsHtml;
+                if (prev && state.spaces.some(s => s.id === prev)) txToSpace.value = prev;
+                else if (state.spaces[1]) txToSpace.value = state.spaces[1].id;
+            }
+            if (plannedSpace) {
+                const prev = plannedSpace.value;
+                plannedSpace.innerHTML = optionsHtml;
+                if (prev && state.spaces.some(s => s.id === prev)) plannedSpace.value = prev;
+            }
+            if (dailySpace) {
+                dailySpace.innerHTML = optionsHtml;
+                if (state.dailySpaceId && state.spaces.some(s => s.id === state.dailySpaceId)) dailySpace.value = state.dailySpaceId;
+                else if (state.spaces[0]) { state.dailySpaceId = state.spaces[0].id; dailySpace.value = state.dailySpaceId; }
+            }
+            if (filterSpace) {
+                const prev = filterSpace.value || 'all';
+                filterSpace.innerHTML = `<option value="all">Todos os espaços</option>` + optionsHtml;
+                filterSpace.value = prev;
+            }
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('tx-table-body');
+            if (!tbody) return;
+            const q = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+            const fSpace = document.getElementById('filter-space')?.value || 'all';
+            const fType = document.getElementById('filter-type')?.value || 'all';
+
+            const list = (state.transactions || [])
+                .filter(tx => {
+                    if (fType !== 'all' && tx.type !== fType) return false;
+                    if (fSpace !== 'all' && tx.spaceId !== fSpace && tx.toSpaceId !== fSpace) return false;
+                    if (q) {
+                        const hay = `${tx.desc || ''} ${tx.tag || ''}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-400 dark:text-zinc-500">Nenhum lançamento encontrado.</td></tr>`;
+                return;
+            }
+
+            const spMap = Object.fromEntries((state.spaces || []).map(s => [s.id, s]));
+            tbody.innerHTML = list.map(tx => {
+                const sp = spMap[tx.spaceId];
+                const toSp = spMap[tx.toSpaceId];
+                const spaceLabel = tx.type === 'transfer'
+                    ? `${sp?.name || '—'} → ${toSp?.name || '—'}`
+                    : (sp?.name || '—');
+                const valClass = tx.type === 'income'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : tx.type === 'expense'
+                        ? 'text-rose-600 dark:text-rose-400'
+                        : 'text-sky-600 dark:text-sky-400';
+                const prefix = tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : '';
+                return `
+                    <tr class="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40 transition">
+                        <td class="px-5 py-3 tabular-nums text-slate-500 dark:text-zinc-400 whitespace-nowrap">${fmtDateBR(tx.date)}</td>
+                        <td class="px-5 py-3 font-medium text-slate-900 dark:text-white">${esc(tx.desc || '-')}</td>
+                        <td class="px-5 py-3 text-slate-600 dark:text-zinc-300 whitespace-nowrap">${esc(spaceLabel)}</td>
+                        <td class="px-5 py-3 text-slate-500 dark:text-zinc-400">${tx.tag ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-[10px]">${esc(tx.tag)}</span>` : '-'}</td>
+                        <td class="px-5 py-3 text-right font-semibold tabular-nums whitespace-nowrap ${valClass}">${prefix} ${fmtBRL(tx.amount)}</td>
+                        <td class="px-5 py-3 text-right whitespace-nowrap space-x-1">
+                            <button onclick="editTransaction('${esc(tx.id)}')" class="px-2 py-1 rounded-lg text-[11px] text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition">Editar</button>
+                            <button onclick="deleteTransaction('${esc(tx.id)}')" class="px-2 py-1 rounded-lg text-[11px] text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterHistoryBySpace(spaceId) {
+            setTab('history');
+            const filterSpace = document.getElementById('filter-space');
+            if (filterSpace) {
+                filterSpace.value = spaceId;
+                renderHistory();
+            }
+        }
+
+        function editTransaction(id) {
+            const tx = (state.transactions || []).find(t => t.id === id);
+            if (!tx) return;
+            renderSpaceSelects();
+            setTxModalType(tx.type || 'expense');
+            document.getElementById('modal-tx-title').textContent = 'Editar Lançamento';
+            document.getElementById('tx-edit-id').value = tx.id;
+            document.getElementById('tx-amount').value = tx.amount;
+            document.getElementById('tx-date').value = tx.date || todayISO();
+            document.getElementById('tx-desc').value = tx.desc || '';
+            document.getElementById('tx-space').value = tx.spaceId || state.spaces[0]?.id || '';
+            document.getElementById('tx-to-space').value = tx.toSpaceId || state.spaces[1]?.id || state.spaces[0]?.id || '';
+            document.getElementById('tx-tag').value = tx.tag || '';
+            document.getElementById('modal-tx').classList.remove('hidden');
+        }
+
+        function editSpace(id) {
+            const sp = (state.spaces || []).find(s => s.id === id);
+            if (!sp) return;
+            document.getElementById('modal-space-title').textContent = 'Editar Espaço';
+            document.getElementById('space-edit-id').value = sp.id;
+            document.getElementById('space-name').value = sp.name || '';
+            document.getElementById('space-icon').value = sp.icon || '💰';
+            document.getElementById('space-color').value = sp.color || '#10b981';
+            document.getElementById('space-not-for-use').checked = Boolean(sp.notForUse);
+            document.getElementById('modal-space').classList.remove('hidden');
+        }
+
+        function deleteTransaction(id) {
+            const tx = (state.transactions || []).find(t => t.id === id);
+            if (!tx) return;
+            askConfirm(
+                'Excluir lançamento?',
+                `Deseja remover "${tx.desc || 'Lançamento'}" (${fmtBRL(tx.amount)}) do histórico?`,
+                () => {
+                    state.transactions = (state.transactions || []).filter(t => t.id !== id);
+                    // Desvincula do Ciclo Planejado e do Diário, se houver ligação
+                    (state.planned || []).forEach(p => {
+                        if (p.txId === id) {
+                            p.paid = false;
+                            p.txId = null;
+                        }
+                    });
+                    (state.dailyRows || []).forEach(r => {
+                        if (r.txId === id) r.txId = null;
+                    });
+                    if (saveState()) {
+                        renderAll();
+                        showToast('Lançamento excluído.');
+                    }
+                },
+                'Excluir'
+            );
+        }
+
+        function deleteSpace(id) {
+            if ((state.spaces || []).length <= 1) {
+                showToast('Mantenha pelo menos 1 espaço.');
+                return;
+            }
+            const hasTx = (state.transactions || []).some(t => t.spaceId === id || t.toSpaceId === id);
+            if (hasTx) {
+                showToast('Remova ou transfira os lançamentos deste espaço antes de excluir.');
+                return;
+            }
+            const sp = (state.spaces || []).find(s => s.id === id);
+            askConfirm(
+                'Excluir espaço?',
+                `Deseja realmente excluir o espaço "${sp?.name || ''}"?`,
+                () => {
+                    state.spaces = state.spaces.filter(s => s.id !== id);
+                    if (state.chartScope === id) state.chartScope = 'total';
+                    if (state.dailySpaceId === id) state.dailySpaceId = state.spaces[0]?.id || '';
+                    saveState();
+                    renderAll();
+                    showToast('Espaço excluído.');
+                },
+                'Excluir'
+            );
+        }
+
+        function renderPlanned() {
+            const container = document.getElementById('planned-groups-container');
+            if (!container) return;
+            const items = state.planned || [];
+            if (!items.length) {
+                container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-8 text-center text-xs text-slate-400 dark:text-zinc-500">Nenhum item planejado neste ciclo. Clique em <strong>Adicionar Item ao Ciclo</strong>.</div>`;
+                return;
+            }
+            const spMap = Object.fromEntries((state.spaces || []).map(s => [s.id, s]));
+            const groups = {};
+            items.forEach(p => {
+                const g = (p.group || 'Geral').trim();
+                if (!groups[g]) groups[g] = [];
+                groups[g].push(p);
+            });
+            container.innerHTML = Object.entries(groups).map(([gName, gItems]) => {
+                const sub = gItems.reduce((s, i) => s + Number(i.amount || 0), 0);
+                const rows = gItems.map(item => `
+                    <tr class="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40 transition">
+                        <td class="px-4 py-3 w-10">
+                            <input type="checkbox" ${item.paid ? 'checked' : ''} onchange="togglePlannedPaid('${esc(item.id)}')" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        </td>
+                        <td class="px-4 py-3 font-medium ${item.paid ? 'line-through text-slate-400 dark:text-zinc-500' : 'text-slate-900 dark:text-white'}">${esc(item.desc)}</td>
+                        <td class="px-4 py-3 text-slate-500 dark:text-zinc-400 whitespace-nowrap">${esc(spMap[item.spaceId]?.name || '—')}</td>
+                        <td class="px-4 py-3 text-slate-500 dark:text-zinc-400 whitespace-nowrap">${item.dueDate ? fmtDateBR(item.dueDate) : '—'}</td>
+                        <td class="px-4 py-3 text-right font-semibold tabular-nums whitespace-nowrap">${fmtBRL(item.amount)}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <button onclick="deletePlanned('${esc(item.id)}')" class="px-2 py-1 rounded-lg text-[11px] text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition">Excluir</button>
+                        </td>
+                    </tr>
+                `).join('');
+                return `
+                    <div class="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 card-shadow overflow-hidden">
+                        <div class="px-4 py-3 bg-slate-50/80 dark:bg-zinc-950/60 border-b border-slate-200/70 dark:border-zinc-800 flex items-center justify-between text-xs font-semibold">
+                            <span class="uppercase tracking-wider text-slate-600 dark:text-zinc-300">${esc(gName)}</span>
+                            <span class="tabular-nums text-slate-900 dark:text-white">${fmtBRL(sub)}</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <tbody class="divide-y divide-slate-100 dark:divide-zinc-800/80">${rows}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function syncPlannedToTx(item) {
+            state.transactions = state.transactions || [];
+            if (item.paid) {
+                // Evita duplicidade se o vínculo já existir
+                const existing = item.txId ? state.transactions.find(t => t.id === item.txId) : null;
+                if (existing) {
+                    existing.amount = Number(item.amount || 0);
+                    existing.desc = item.desc;
+                    existing.spaceId = item.spaceId;
+                    existing.tag = item.group || 'Ciclo';
+                    return;
+                }
+                const txId = 'tx_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+                item.txId = txId;
+                state.transactions.push({
+                    id: txId, type: 'expense', amount: Number(item.amount || 0),
+                    date: todayISO(), desc: item.desc, spaceId: item.spaceId || state.spaces[0]?.id,
+                    toSpaceId: null, tag: item.group || 'Ciclo', createdAt: Date.now()
+                });
+            } else if (item.txId) {
+                state.transactions = state.transactions.filter(t => t.id !== item.txId);
+                item.txId = null;
+            }
+        }
+
+        function clonePlannedForNewCycle() {
+            // Clona apenas despesas recorrentes para o próximo ciclo, preservando o histórico já pago
+            state.planned = (state.planned || [])
+                .filter(p => p.recurring !== false)
+                .map(p => ({
+                    ...p,
+                    id: 'pl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                    paid: false,
+                    txId: null
+                }));
+        }
+
+        function togglePlannedPaid(id) {
+            const item = (state.planned || []).find(p => p.id === id);
+            if (!item) return;
+            item.paid = !item.paid;
+            syncPlannedToTx(item);
+            if (saveState()) {
+                renderAll();
+                showToast(item.paid ? 'Marcado como pago e lançado no Histórico!' : 'Desmarcado e removido do Histórico.');
+            }
+        }
+
+        function setTxModalType(type) {
+            const typeInput = document.getElementById('tx-type');
+            if (typeInput) typeInput.value = type;
+            document.querySelectorAll('.tx-type-btn').forEach(btn => {
+                const active = btn.dataset.txType === type;
+                btn.classList.toggle('border-emerald-500', active && type === 'income');
+                btn.classList.toggle('bg-emerald-50', active && type === 'income');
+                btn.classList.toggle('dark:bg-emerald-500/15', active && type === 'income');
+                btn.classList.toggle('text-emerald-700', active && type === 'income');
+                btn.classList.toggle('dark:text-emerald-400', active && type === 'income');
+
+                btn.classList.toggle('border-rose-500', active && type === 'expense');
+                btn.classList.toggle('bg-rose-50', active && type === 'expense');
+                btn.classList.toggle('dark:bg-rose-500/15', active && type === 'expense');
+                btn.classList.toggle('text-rose-700', active && type === 'expense');
+                btn.classList.toggle('dark:text-rose-400', active && type === 'expense');
+
+                btn.classList.toggle('border-sky-500', active && type === 'transfer');
+                btn.classList.toggle('bg-sky-50', active && type === 'transfer');
+                btn.classList.toggle('dark:bg-sky-500/15', active && type === 'transfer');
+                btn.classList.toggle('text-sky-700', active && type === 'transfer');
+                btn.classList.toggle('dark:text-sky-400', active && type === 'transfer');
+
+                btn.classList.toggle('border-slate-200', !active);
+                btn.classList.toggle('dark:border-zinc-700', !active);
+                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.toggle('dark:text-zinc-300', !active);
+            });
+            document.getElementById('tx-to-space-wrapper')?.classList.toggle('hidden', type !== 'transfer');
+            document.getElementById('tx-tag-wrapper')?.classList.toggle('hidden', type === 'transfer');
+        }
+
+        function getNotificationsList() {
+            const today = todayISO();
+            const alerts = [];
+            const diffFromToday = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(today + 'T12:00:00')) / 86400000);
+
+            // 1. Itens do Ciclo Planejado vencidos ou vencendo em até 3 dias
+            (state.planned || []).forEach(p => {
+                if (p.paid || !p.dueDate) return;
+                const d = diffFromToday(p.dueDate);
+                if (d < 0) {
+                    alerts.push({ tone: 'rose', title: `Vencido: ${p.desc}`, desc: `${fmtBRL(p.amount)} • venceu em ${fmtDateBR(p.dueDate)}`, tab: 'planned' });
+                } else if (d === 0) {
+                    alerts.push({ tone: 'amber', title: `Vence hoje: ${p.desc}`, desc: `${fmtBRL(p.amount)} • planejado no ciclo atual`, tab: 'planned' });
+                } else if (d <= 3) {
+                    alerts.push({ tone: 'amber', title: `Vence em ${d} dia(s): ${p.desc}`, desc: `${fmtBRL(p.amount)} • ${fmtDateBR(p.dueDate)}`, tab: 'planned' });
+                }
+            });
+
+            // 2. Fim do ciclo atual
+            if (state.cycle?.endDate) {
+                const dEnd = diffFromToday(state.cycle.endDate);
+                if (dEnd < 0) {
+                    alerts.push({ tone: 'amber', title: 'Ciclo atual encerrado', desc: `Terminou em ${fmtDateBR(state.cycle.endDate)}. Que tal iniciar o próximo?`, tab: 'planned' });
+                } else if (dEnd <= 3) {
+                    alerts.push({ tone: 'sky', title: `Ciclo termina em ${dEnd === 0 ? 'hoje' : dEnd + ' dia(s)'}`, desc: `Data final: ${fmtDateBR(state.cycle.endDate)}`, tab: 'future-cycles' });
+                }
+            }
+
+            // 3. Lembrete de backup
+            if (!state.lastBackupAt) {
+                alerts.push({ tone: 'slate', title: 'Backup ainda não realizado', desc: 'Use "Copiar Dados" ou "Exportar JSON" no rodapé para se proteger.', tab: null });
+            } else {
+                const dBackup = -diffFromToday(state.lastBackupAt);
+                if (dBackup > 7) {
+                    alerts.push({ tone: 'amber', title: `Backup desatualizado (${dBackup} dias)`, desc: 'Salve uma nova cópia dos seus dados.', tab: null });
+                }
+            }
+
+            return alerts;
+        }
+
+        function renderNotifications() {
+            const badge = document.getElementById('notif-badge');
+            const listEl = document.getElementById('notif-list');
+            const btnEnable = document.getElementById('btn-enable-browser-notif');
+            const alerts = getNotificationsList();
+
+            if (badge) {
+                badge.textContent = alerts.length > 9 ? '9+' : String(alerts.length);
+                badge.classList.toggle('hidden', alerts.length === 0);
+            }
+
+            if (btnEnable) {
+                if (!('Notification' in window)) {
+                    btnEnable.classList.add('hidden');
+                } else if (Notification.permission === 'granted') {
+                    btnEnable.textContent = 'Alertas ativos ✓';
+                    btnEnable.classList.remove('hover:underline');
+                } else if (Notification.permission === 'denied') {
+                    btnEnable.textContent = 'Bloqueado no navegador';
+                    btnEnable.classList.remove('text-emerald-600', 'dark:text-emerald-400', 'hover:underline');
+                    btnEnable.classList.add('text-slate-400');
+                }
+            }
+
+            if (listEl) {
+                if (!alerts.length) {
+                    listEl.innerHTML = `<p class="text-slate-400 dark:text-zinc-500 text-center py-4">Tudo em dia! Nenhum alerta pendente.</p>`;
+                } else {
+                    const toneMap = {
+                        rose: 'border-rose-200/80 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300',
+                        amber: 'border-amber-200/80 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300',
+                        sky: 'border-sky-200/80 dark:border-sky-500/30 bg-sky-50/70 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300',
+                        slate: 'border-slate-200/80 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/60 text-slate-700 dark:text-zinc-200'
+                    };
+                    listEl.innerHTML = alerts.map(a => `
+                        <div ${a.tab ? `onclick="setTab('${esc(a.tab)}'); document.getElementById('notif-panel')?.classList.add('hidden');"` : ''} class="p-2.5 rounded-xl border ${toneMap[a.tone] || toneMap.slate} ${a.tab ? 'cursor-pointer hover:opacity-90' : ''} transition">
+                            <p class="font-semibold leading-snug">${esc(a.title)}</p>
+                            <p class="text-[11px] opacity-85 mt-0.5">${esc(a.desc)}</p>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        function maybeSendBrowserNotification() {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            const today = todayISO();
+            if (sessionStorage.getItem('ax_notif_sent') === today) return;
+            const alerts = getNotificationsList();
+            if (!alerts.length) return;
+            try {
+                new Notification('AX • Alertas Financeiros', {
+                    body: alerts.length === 1 ? alerts[0].title : `Você tem ${alerts.length} alerta(s) pendente(s).`
+                });
+                sessionStorage.setItem('ax_notif_sent', today);
+            } catch (e) {
+                console.warn('Não foi possível exibir notificação nativa:', e);
+            }
+        }
+
+        document.getElementById('btn-notifications')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const panel = document.getElementById('notif-panel');
+            if (!panel) return;
+            renderNotifications();
+            panel.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+            const panel = document.getElementById('notif-panel');
+            const btn = document.getElementById('btn-notifications');
+            if (panel && !panel.classList.contains('hidden') && !panel.contains(e.target) && !btn?.contains(e.target)) {
+                panel.classList.add('hidden');
+            }
+        });
+        document.getElementById('btn-enable-browser-notif')?.addEventListener('click', () => {
+            if (!('Notification' in window)) {
+                showToast('Seu navegador não suporta notificações.');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                maybeSendBrowserNotification();
+                showToast('Alertas do navegador já estão ativos!');
+                return;
+            }
+            Notification.requestPermission().then(perm => {
+                renderNotifications();
+                if (perm === 'granted') {
+                    showToast('Alertas do navegador ativados!');
+                    maybeSendBrowserNotification();
+                } else {
+                    showToast('Permissão de notificação negada.');
+                }
+            });
+        });
+
+        // Eventos globais de navegação e tema
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => setTab(btn.dataset.tab));
+        });
+        document.getElementById('btn-open-tx-modal')?.addEventListener('click', () => {
+            renderSpaceSelects();
+            setTxModalType('expense');
+            document.getElementById('modal-tx-title').textContent = 'Novo Lançamento';
+            document.getElementById('tx-edit-id').value = '';
+            document.getElementById('tx-amount').value = '';
+            document.getElementById('tx-date').value = state.snapshotDate || todayISO();
+            document.getElementById('tx-desc').value = '';
+            document.getElementById('tx-tag').value = '';
+            document.getElementById('modal-tx').classList.remove('hidden');
+        });
+        document.querySelectorAll('.tx-type-btn').forEach(btn => {
+            btn.addEventListener('click', () => setTxModalType(btn.dataset.txType));
+        });
+        document.getElementById('form-tx')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('tx-edit-id').value;
+            const type = document.getElementById('tx-type').value;
+            const amount = Number(document.getElementById('tx-amount').value);
+            const date = document.getElementById('tx-date').value || todayISO();
+            const desc = document.getElementById('tx-desc').value.trim();
+            const spaceId = document.getElementById('tx-space').value;
+            const toSpaceId = document.getElementById('tx-to-space').value;
+            const tag = document.getElementById('tx-tag').value.trim();
+
+            try {
+                validarLancamento({ type, amount, date, spaceId, toSpaceId });
+            } catch (err) {
+                showToast(err.message);
+                return;
+            }
+
+            state.transactions = state.transactions || [];
+            if (editId) {
+                const existing = state.transactions.find(t => t.id === editId);
+                if (existing) {
+                    existing.type = type;
+                    existing.amount = amount;
+                    existing.date = date;
+                    existing.desc = desc;
+                    existing.spaceId = spaceId;
+                    existing.toSpaceId = type === 'transfer' ? toSpaceId : null;
+                    existing.tag = type === 'transfer' ? '' : tag;
+                }
+            } else {
+                state.transactions.push({
+                    id: 'tx_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                    type,
+                    amount,
+                    date,
+                    desc,
+                    spaceId,
+                    toSpaceId: type === 'transfer' ? toSpaceId : null,
+                    tag: type === 'transfer' ? '' : tag,
+                    createdAt: Date.now()
+                });
+            }
+
+            if (saveState()) {
+                closeModal('modal-tx');
+                renderAll();
+                showToast(editId ? 'Lançamento atualizado!' : 'Lançamento salvo com sucesso!');
+            }
+        });
+        document.getElementById('btn-open-planned-modal')?.addEventListener('click', () => {
+            renderSpaceSelects();
+            document.getElementById('planned-id').value = '';
+            document.getElementById('planned-desc').value = '';
+            document.getElementById('planned-amount').value = '';
+            document.getElementById('planned-group').value = '';
+            document.getElementById('planned-due').value = '';
+            document.getElementById('planned-recurring').checked = true;
+            document.getElementById('planned-paid').checked = false;
+            document.getElementById('modal-planned').classList.remove('hidden');
+        });
+        document.getElementById('form-planned')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const item = {
+                id: 'pl_' + Date.now().toString(36),
+                desc: document.getElementById('planned-desc').value.trim(),
+                amount: Number(document.getElementById('planned-amount').value),
+                group: document.getElementById('planned-group').value.trim() || 'Geral',
+                spaceId: document.getElementById('planned-space').value || state.spaces[0]?.id,
+                dueDate: document.getElementById('planned-due').value || '',
+                recurring: document.getElementById('planned-recurring').checked,
+                paid: document.getElementById('planned-paid').checked,
+                txId: null
+            };
+            state.planned = state.planned || [];
+            state.planned.push(item);
+            syncPlannedToTx(item);
+            if (saveState()) {
+                closeModal('modal-planned');
+                renderAll();
+                showToast('Item adicionado ao ciclo!');
+            }
+        });
+        document.getElementById('btn-reset-cycle')?.addEventListener('click', () => {
+            askConfirm(
+                'Iniciar novo ciclo?',
+                'Somente as despesas recorrentes serão clonadas como não pagas para o próximo ciclo, preservando o histórico.',
+                () => {
+                    clonePlannedForNewCycle();
+                    if (saveState()) {
+                        renderAll();
+                        showToast('Novo ciclo iniciado (histórico preservado).');
+                    }
+                },
+                'Iniciar'
+            );
+        });
+
+        document.getElementById('btn-clear-all').addEventListener('click', () => {
+            askConfirm(
+                'Zerar tudo?',
+                'Esta ação apagará todos os lançamentos, itens planejados, ciclos futuros e registros do Diário.',
+                () => {
+                    const currentTheme = state.theme;
+                    state = getDefaultState();
+                    state.theme = currentTheme;
+                    state.cycle.name = 'Novo Ciclo';
+                    saveState(); renderAll(); showToast('Tudo zerado! Pronto para começar do zero.');
+                },
+                'Zerar tudo'
+            );
+        });
+
+        // Inicialização
+        applyTheme();
+        setTab('overview');
+        maybeSendBrowserNotification();
+        // Configuração PWA (Manifest embutido para instalação na tela inicial)
+        (function setupPWA() {
+            const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2310b981'/%3E%3Cpath d='M56 128l32-32 24 24 36-44M124 76h24v24' fill='none' stroke='%23ffffff' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+            const manifest = {
+                name: 'AX | Gestão Financeira',
+                short_name: 'AX',
+                description: 'Aplicativo pessoal de gestão financeira com espaços, histórico e planejamento diário.',
+                start_url: './',
+                display: 'standalone',
+                background_color: '#F7F8FA',
+                theme_color: '#10b981',
+                icons: [
+                    { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        })();
+    </script>
+</body>
+</html>
